@@ -1,0 +1,562 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>A small film for you</title>
+<meta name="claude:search" content="A password-opened animated gift film: a seed grows into a flower and then a tree, visitors bless it, and falling leaves carry reasons of love. Soft generated music and a midnight countdown.">
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:#070b1f;color:#fff4dc;font-family:Georgia,serif;text-align:center}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+#cap{position:fixed;left:0;right:0;top:calc(7% + env(safe-area-inset-top,0px));padding:0 22px;font-size:clamp(1.25rem,5.5vw,2rem);line-height:1.35;text-shadow:0 2px 12px #000;opacity:0;transition:opacity .8s;pointer-events:none}
+#gate{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:16px;background:#070b1f;padding:24px}
+input,button{font:1.1rem Georgia,serif;border-radius:14px 4px 16px 6px;padding:13px 18px;border:2px solid #ffc857;background:transparent;color:inherit;text-align:center}
+button{background:#ffc857;color:#1b1030;cursor:pointer}
+.bar{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));display:flex;gap:8px}
+.bar button{font-size:.9rem;padding:8px 14px;opacity:.75}
+[hidden]{display:none!important}
+#gate{background:radial-gradient(circle at 50% 30%,#ffd9e8,#ff8fbb 55%,#d94c8a);color:#5c0f35;overflow:hidden}
+#gate .card{position:relative;background:#fff0f6;padding:34px 26px;width:min(100%,340px);display:flex;flex-direction:column;gap:14px;align-items:center;border:3px double #e0558f;border-radius:160px 160px 26px 26px;box-shadow:0 18px 40px #7a104455}
+#gate .big{font-size:3.4rem;color:#e0447f;animation:beat 1.6s infinite}
+#gate input{border-color:#e0558f;background:#fff;width:100%;letter-spacing:.4em}
+#gate button{background:#e0447f;border-color:#e0447f;color:#fff;width:100%}
+#gate i{position:absolute;bottom:-40px;font-style:normal;color:#fff;animation:up linear infinite}
+@keyframes up{to{transform:translateY(-115vh) rotate(200deg)}}
+@keyframes beat{15%{transform:scale(1.18)}30%{transform:scale(1)}}
+#go{position:fixed;left:50%;bottom:74px;transform:translateX(-50%);white-space:nowrap}
+#more{position:fixed;inset:0;overflow-y:auto;background:linear-gradient(#3a0f3d,#7a1f55 50%,#2a0d33);padding:30px 16px 90px}
+#more section{max-width:420px;margin:0 auto 54px;display:flex;flex-direction:column;gap:14px;align-items:center}
+#more h2{font-weight:400;font-size:2rem}
+.say{min-height:3.2em;font-size:1.15rem;line-height:1.45}
+#catch{position:relative;width:100%;height:320px;overflow:hidden;border:2px dashed #ff9ec4;border-radius:22px}
+#catch button{position:absolute;top:-60px;border:0;background:none;font-size:2.2rem;padding:8px;animation:drop 3.4s linear forwards}
+@keyframes drop{to{top:330px}}
+#match{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%}
+#match button{aspect-ratio:1;padding:0;font-size:1.8rem;background:#ff9ec4;border:0}
+#match button.up{background:#fff0f6}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+#lanterns button{font-size:2rem;background:none;border:0;padding:6px;transition:transform 2s,opacity 2s}
+#scratch{position:relative;width:300px;height:150px;display:flex;align-items:center;justify-content:center;padding:18px;background:#fff0f6;color:#7a1045;border-radius:18px}
+#scratch canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:18px;touch-action:none;cursor:pointer}
+#coupons button{width:100%;border:2px dashed #7a1045}
+#coupons button.used{background:#ff9ec4}
+#wishText{width:100%;background:#fff0f6;color:#3a0f3d}
+#lanterns button.gone{transform:translateY(-130px);opacity:0}
+@media(prefers-reduced-motion:reduce){#gate i,#gate .big{animation:none}}
+/* ---- design pass ---- */
+:root{--rose:#ff6f9f;--blush:#ffe3ee;--plum:#2a0d33;--gold:#ffd995;--serif:"Cormorant Garamond",Georgia,serif;--sans:"Nunito Sans",system-ui,sans-serif}
+html,body,#gate h1,#more h2{font-family:var(--serif)}
+button,input{font:700 1rem var(--sans);min-height:44px;border-radius:99px;transition:transform .15s,background .25s,opacity .5s}
+button{background:var(--blush);color:var(--plum);border:1px solid #fff6}
+button:active{transform:scale(.96)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+#cap{top:max(92px,11%);font-style:italic;font-size:clamp(1.5rem,6.5vw,2.5rem);max-width:720px;margin:auto;transform:translateY(10px);transition:opacity .7s,transform .7s}
+#cap.in{transform:none}
+#cap.title{font-size:clamp(2.6rem,12vw,5rem)}
+#chapters{position:fixed;top:env(safe-area-inset-top,0px);left:50%;transform:translateX(-50%);width:min(94vw,520px);display:flex;gap:6px;transition:opacity .5s}
+#chapters button{flex:1;min-width:0;padding:0;background:none;border:0;border-radius:4px;color:#fff;font-size:.72rem;display:flex;flex-direction:column;justify-content:center;gap:6px;align-items:center}
+#chapters button::before{content:"";width:100%;height:4px;border-radius:4px;background:linear-gradient(90deg,var(--rose) var(--p,0%),#fff3 var(--p,0%))}
+#chapters span{opacity:.45}#chapters [aria-current=true] span{opacity:1}
+.bar{transition:opacity .5s}.bar button{background:#2a0d33bb;color:#fff;opacity:1}
+.idle .bar,.idle #chapters{opacity:0;pointer-events:none}
+.idle .bar:focus-within,.idle #chapters:focus-within{opacity:1;pointer-events:auto}
+#go{background:var(--rose);box-shadow:0 0 28px #ff6f9faa}
+#gate .card{box-shadow:0 0 0 10px #fff5,0 24px 60px #7a104466}
+#gate input{font-size:1.3rem;text-align:center}
+#gate .card.no{animation:no .4s}
+@keyframes no{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+#more{padding-top:0;font-family:var(--serif)}
+#more header{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:8px;max-width:460px;margin:0 auto 28px;padding:12px 0;background:#3a0f3df2}
+#more header b{font-size:1.5rem;font-weight:600}
+#more section{max-width:460px;margin-bottom:22px;padding:26px 18px;background:#ffffff12;border:1px solid #ffffff26;border-radius:28px}
+.say{font:italic 1.35rem/1.45 var(--serif)}
+#wishText{border-radius:99px}
+@media(prefers-reduced-motion:reduce){#cap,button{transition:none;transform:none}#gate .card.no{animation:none}}
+#chapters{align-items:center;justify-content:center}
+#chapters button{flex:0 0 44px;font-size:1.8rem;border-radius:99px}#chapters button::before{display:none}
+#chapters span{opacity:1;flex:1;text-align:center;font:700 .85rem var(--sans)}
+#chapters i{display:block;height:4px;border-radius:4px;margin-top:6px;background:linear-gradient(90deg,var(--rose) var(--p,0%),#fff3 var(--p,0%))}
+#capText{width:100%;background:#fff0f6;color:#3a0f3d}
+#keepIt{display:inline-block;padding:13px 24px;border-radius:99px;background:var(--blush);color:var(--plum);text-decoration:none;font:700 1rem var(--sans)}
+#note{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:20px;background:#0b0718aa}
+#note>div{width:min(100%,440px);max-height:80vh;overflow-y:auto;background:#fff4ea;color:#3a0f3d;padding:30px 24px;border-radius:28px;box-shadow:0 0 50px #ff6f9f88;display:flex;flex-direction:column;gap:16px}
+#noteText{white-space:pre-line;font:500 1.35rem/1.55 var(--serif)}
+#note h2{font:600 2rem var(--serif)}
+#note button{background:var(--rose);flex:none}
+</style>
+</head>
+<body>
+<canvas id="c" aria-hidden="true"></canvas>
+<p id="cap" aria-live="polite"></p>
+<form id="gate">
+  <div class="card">
+    <div class="big">♥</div>
+    <h1 style="font-weight:400">For Jasmin</h1>
+    <label for="pw">Something is planted here. Enter the password.</label>
+    <input id="pw" type="password" inputmode="numeric" aria-label="Password" autocomplete="off" placeholder="••••">
+    <button>Open</button>
+    <p id="err" role="alert"></p>
+  </div>
+</form>
+<button id="go" hidden>There’s more for you ♥</button>
+<div id="note" role="dialog" aria-label="One last thing" hidden><div><h2>One last thing</h2><p id="noteText"></p><button id="noteClose">Keep this close ♥</button></div></div>
+<main id="more" hidden>
+  <header><b>For you, Jasmin</b><button id="back">Back to the tree</button></header>
+  <section><h2>Catch my hearts</h2><p>Tap 10 before they fall.</p><div id="catch"></div><button id="start">Start</button><p class="say" id="catchSay"></p></section>
+  <section><h2>Find the pairs</h2><div id="match"></div><p class="say" id="matchSay"></p></section>
+  <section><h2>Release a lantern</h2><div class="row" id="lanterns"></div><p class="say" id="wish">Each one carries a wish.</p></section>
+  <section><h2>Open when…</h2><div class="row" id="when"></div><p class="say" id="letter"></p></section>
+  <section><h2>The reason jar</h2><button id="jar">Take one out</button><p class="say" id="jarSay"></p></section>
+  <section><h2>Scratch me</h2><div id="scratch">I’d choose this again, distance and all.<canvas width="300" height="150" aria-label="Scratch card"></canvas></div><button id="reveal">Reveal</button></section>
+  <section><h2>Tickets for when we meet</h2><p>Tap one to claim it.</p><div class="row" id="coupons"></div></section>
+  <section><h2>Make a wish</h2><input id="wishText" maxlength="80" aria-label="Your wish" placeholder="Type a wish for 2027"><button id="save">Turn it into a star</button><p class="say" id="stars"></p><p>Your wishes stay on this device.</p></section>
+  <section><h2>Open next New Year</h2><p>Write to your 2028 self. It locks until 1 January 2028.</p><input id="capText" maxlength="300" aria-label="Message to 2028"><button id="seal">Seal it</button><p class="say" id="capSay"></p></section>
+  <section><h2>Keep this forever</h2><p>Save the whole tree as a file of your own.</p><a id="keepIt" download="for-jasmin.html">Save a copy</a></section>
+</main>
+<nav id="chapters" aria-label="Chapters" hidden></nav>
+<div class="bar" hidden><button id="pause">Pause</button><button id="mute">Sound off</button><button id="again" hidden>Watch again</button></div>
+
+<script>
+/* ========== CHANGE ONLY THIS PART ========== */
+const YOU = {
+  name: "Jasmin",
+  password: "0806",
+  reasons: [
+    "I see your name on my screen and my whole day changes.",
+    "You make small things worth noticing, because I get to tell you.",
+    "I’ve never held your hand, and I’m still sure about you.",
+    "Your goodnight is the last thing I want to read.",
+    "I like who I am when I’m talking to you.",
+    "The distance isn’t fair, and you’re still here.",
+    "When something good happens, you’re who I think of first."
+  ],
+  // Your own ending. Write between the two ` marks. New lines are fine.
+  paragraph: `Jasmin, we haven’t met yet, and you already matter to me more than I know how to say on a screen. Thank you for being there. I hope this year is kind to you, and I hope I get to see some of it up close.`,
+  signed: "Yours, always"
+};
+/* =========================================== */
+
+const $ = id => document.getElementById(id);
+const c = $("c"), x = c.getContext("2d");
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const MIDNIGHT = new Date(2027, 0, 1);
+
+/* ---------- helpers ---------- */
+let seed = 7;
+const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+const clamp = v => v < 0 ? 0 : v > 1 ? 1 : v;
+const at = (t, a, b) => { const p = clamp((t - a) / (b - a)); return p * p * (3 - 2 * p); };
+const mix = (a, b, p) => a + (b - a) * p;
+function dot(px, py, r, color) { x.fillStyle = color; x.beginPath(); x.arc(px, py, Math.max(0, r), 0, 7); x.fill(); }
+function line(ax, ay, bx, by, w, color) { x.strokeStyle = color; x.lineWidth = w; x.lineCap = "round"; x.beginPath(); x.moveTo(ax, ay); x.lineTo(bx, by); x.stroke(); }
+function leaf(px, py, r, angle, color) { x.fillStyle = color; x.beginPath(); x.ellipse(px, py, r, r * .55, angle, 0, 7); x.fill(); }
+
+/* ---------- the tree, built once ---------- */
+const branches = [], leaves = [];
+(function grow(px, py, angle, len, depth) {
+  const ex = px + Math.cos(angle) * len, ey = py + Math.sin(angle) * len;
+  branches.push({ px, py, ex, ey, depth, w: (7 - depth) * 2.3 });
+  if (depth === 6) return;
+  for (const side of [-1, 1]) grow(ex, ey, angle + side * (.25 + rnd() * .35), len * (.72 + rnd() * .09), depth + 1);
+})(200, 602, -Math.PI / 2, 108, 0);
+
+const LEAVES = 720, rings = ["#ffd166", "#ffab76", "#ff85a1", "#f4699f", "#d65db1"];
+for (let i = 0; i < LEAVES; i++) {
+  const r = Math.sqrt((i + .5) / LEAVES), a = i * 2.39996;
+  leaves.push({ x: 200 + Math.cos(a) * r * 185, y: 335 + Math.sin(a) * r * 145, r: 8.5, a: a + Math.PI / 2, grow: r,
+    color: rings[Math.min(4, r * 5 | 0)], land: 200 + (rnd() - .5) * 390, ground: 602 + rnd() * 40 });
+}
+
+/* Fall order, and a place in the final heart for each leaf */
+const order = leaves.map((_, i) => i).sort(() => rnd() - .5);
+order.forEach((n, k) => {
+  const l = leaves[n], special = k < YOU.reasons.length;
+  l.fall = special ? 92 + k * 6 : 134 + rnd() * 8;
+  l.dur = special ? 5.5 : 3 + rnd() * 2;
+  l.special = special;
+  const u = k / leaves.length * Math.PI * 2;
+  l.hx = 200 + 16 * Math.sin(u) ** 3 * 10;
+  l.hy = 330 - (13 * Math.cos(u) - 5 * Math.cos(2 * u) - 2 * Math.cos(3 * u) - Math.cos(4 * u)) * 10;
+});
+
+/* ---------- words on screen ---------- */
+const script = [
+  [1, 7, "For Jasmin Rustamova."],
+  [8, 16, "It started very small."],
+  [18, 28, "A few messages. Then every day."],
+  [31, 41, "And something opened."],
+  [43, 47, "Then people came to bless it."],
+  [48, 52, "“May her mornings be gentle.”"],
+  [52, 56, "“May she always have someone to tell.”"],
+  [56, 60, "“May she laugh until it hurts.”"],
+  [60, 65, "“May the distance get shorter.”"],
+  [68, 78, "So it kept growing."],
+  [80, 90, "Far apart, and still it grew."],
+  ...YOU.reasons.map((r, k) => [92 + k * 6, 97.5 + k * 6, r]),
+  [145, 155, "Every leaf that fell is a reason I love you."],
+  [158, 167, "I couldn’t fit them all on one tree."],
+  [170, 180, "This heart is waiting for the day we meet."]
+];
+const END = 812;
+[[745, "Wait. There’s something I haven’t told you."], [755, "There were two seeds."], [765, "The tree you’ve been watching is mine."], [775, "Yours was growing over here, every time you answered."],
+ [786, "Far apart, we thought. Look under the ground."], [799, "They’ve been holding on to each other."]].forEach(([a, b]) => script.push([a, a + 9, b]));
+[[186, "But a tree doesn’t stop at one year."], [197, "Spring. I hope we keep finding new things to talk about."], [212, "The kind of talk that runs far past bedtime."],
+ [232, "Summer. I want your loud, silly, sunny days."], [252, "And the slow ones, when there’s nothing to report."], [277, "Autumn. Some things will change."], [296, "Let’s change them together, and say so when it’s hard."],
+ [322, "Winter. On cold days, I’ll still be here."], [342, "Quiet isn’t the same as gone."],
+ [368, "Look up."], [388, "If I could move the stars, they’d say this."], [412, "Somewhere under them, you."], [434, "Somewhere else, me, looking at the same dark."],
+ [458, "So I sent up some wishes."], [472, "That you feel safe."], [486, "That you get the thing you’re working for."], [500, "That someone makes you breakfast. Hopefully me."], [514, "That the hard days are short."], [528, "That we meet."],
+ [548, "Jasmin,"], [556, "I can’t hand you anything across this distance."], [568, "So I made you a place instead."], [580, "Nothing here needs you to be cheerful."], [592, "Come on good days. Come on bad ones."],
+ [606, "I don’t know everything next year will bring."], [618, "I know who I want to tell about it."], [632, "Thank you for every message."], [644, "Thank you for staying up."], [654, "Now look."],
+ [668, "For the year we had."], [688, "For the one that starts tonight."], [708, "For the day there’s no screen between us."], [728, "I love you."]
+].forEach(([a, b]) => script.push([a, a + 9, b]));
+
+/* ---------- drawing, everything depends only on time t ---------- */
+const stars = Array.from({ length: 130 }, () => [rnd(), rnd() * .8, rnd() * 1.4 + .3]);
+let W, H, S;
+function size() {
+  const d = Math.min(devicePixelRatio || 1, 1.5);
+  W = innerWidth; H = innerHeight; c.width = W * d; c.height = H * d;
+  x.setTransform(d, 0, 0, d, 0, 0); S = Math.min(W / 480, H / 700);
+}
+
+function person(px, color, t, i) {
+  const bob = Math.abs(Math.sin(t * 5 + i)) * (t < 48 || t > 63 ? 4 : 0);
+  const y = 602 - bob;
+  x.fillStyle = color; x.beginPath(); x.moveTo(px - 13, y); x.quadraticCurveTo(px, y - 66, px + 13, y); x.fill();
+  dot(px, y - 43, 9, "#f3c9a1");
+  const lx = px + (px < 200 ? 17 : -17);
+  dot(lx, y - 24, 11, "#ffc85733"); dot(lx, y - 24, 4, "#ffe7a3");
+}
+
+function draw(t) {
+  const dawn = at(t, 140, 182) * (1 - at(t, 358, 376));
+  const g = x.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, `rgb(${mix(7, 45, dawn)},${mix(11, 27, dawn)},${mix(31, 78, dawn)})`);
+  g.addColorStop(1, `rgb(${mix(35, 190, dawn)},${mix(28, 90, dawn)},${mix(70, 110, dawn)})`);
+  x.fillStyle = g; x.fillRect(0, 0, W, H);
+  for (const [sx, sy, r] of stars) dot(sx * W, sy * H, r * (calm ? 1 : .8 + .3 * Math.sin(t * 2 + sx * 40)), "#fff4dc99");
+
+  x.save();
+  x.translate(W / 2 - 200 * S, H - 690 * S); x.scale(S, S);
+  const cam = at(t, 750, 766), zoom = mix(1, .5, cam); // the camera pulls back to show the second tree
+  x.translate(200, 620); x.scale(zoom, zoom); x.translate(-mix(200, -20, cam), -620);
+  [[75, "#ffe9b012"], [52, "#ffe9b022"], [30, "#ffe9b0"]].forEach(([r, col]) => dot(335, 205, r, col));
+  x.fillStyle = "#2b1b4a"; x.beginPath(); x.moveTo(-900, 600); x.quadraticCurveTo(-60, 520, 150, 590); x.quadraticCurveTo(330, 540, 1300, 600); x.lineTo(1300, 900); x.lineTo(-900, 900); x.fill();
+  x.fillStyle = "#120d24"; x.beginPath(); x.moveTo(-900, 620); x.quadraticCurveTo(200, 575, 1300, 620); x.lineTo(1300, 900); x.lineTo(-900, 900); x.fill();
+
+  /* seed */
+  if (t > 7 && t < 22) {
+    const y = mix(150, 604, at(t, 7, 12));
+    dot(200, y, 22 * (1 - at(t, 14, 22)), "#ffc85730"); dot(200, y, 6 * (1 - at(t, 16, 22)), "#ffd77a");
+  }
+  /* rain */
+  if (t > 15 && t < 29 && !calm) for (let i = 0; i < 40; i++) {
+    const rx = (i * 97) % 400, ry = (t * 260 + i * 61) % 600;
+    line(rx, ry, rx - 2, ry + 9, 1.2, "#9fd8ff88");
+  }
+  /* sprout and flower */
+  const stem = at(t, 17, 34), gone = 1 - at(t, 66, 74);
+  if (stem > 0 && gone > 0) {
+    x.globalAlpha = gone;
+    const top = 602 - 110 * stem;
+    line(200, 602, 200, top, 5, "#6fcf7f");
+    leaf(187, 602 - 45 * stem, 15 * stem, .5, "#6fcf7f"); leaf(213, 602 - 65 * stem, 15 * stem, -.5, "#8ee59a");
+    const bloom = at(t, 30, 42);
+    for (let i = 0; i < 8; i++) { const a = i * .785; leaf(200 + Math.cos(a) * 20 * bloom, top + Math.sin(a) * 20 * bloom, 8 + 14 * bloom, a, i % 2 ? "#ff6f91" : "#ff9bb3"); }
+    dot(200, top, 5 + 8 * bloom, "#ffd77a");
+    x.globalAlpha = 1;
+  }
+  /* visitors and their blessings */
+  if (t > 42 && t < 70) {
+    [[45, "#7b6cf6", -80], [95, "#4ecdc4", -160], [305, "#ff9671", 560], [355, "#d65db1", 480], [140, "#ffc75f", -240]].forEach(([spot, color, from], i) => {
+      const px = mix(mix(from, spot, at(t, 42 + i * .7, 49 + i * .7)), from, at(t, 63, 70));
+      person(px, color, t, i);
+      if (t > 48 + i && t < 64) for (let k = 0; k < 5; k++) {
+        const p = ((t - 48 - i) * .35 + k / 5) % 1;
+        dot(mix(px, 200, p), mix(558, 492, p) - Math.sin(p * 3.14) * 45, 2.6, "#ffe7a3");
+      }
+    });
+  }
+  /* tree */
+  const growth = at(t, 66, 88) * 7.2;
+  for (const b of branches) {
+    const p = clamp(growth - b.depth);
+    if (p) line(b.px, b.py, mix(b.px, b.ex, p), mix(b.py, b.ey, p), b.w * (.4 + .6 * p), "#8a5a44");
+  }
+  /* leaves: on the tree, falling, then rising into a heart */
+  const show = at(t, 76, 90), rise = at(t, 156, 168);
+  if (show) leaves.forEach((l, i) => {
+    const p = at(t, l.fall, l.fall + l.dur), air = Math.sin(p * Math.PI);
+    let px = mix(l.x, l.land, p) + Math.sin(p * 9 + i) * 28 * air + (calm ? 0 : Math.sin(t * 1.3 + i) * 1.5 * (1 - p));
+    let py = mix(l.y, l.ground, p);
+    px = mix(px, l.hx, rise); py = mix(py, l.hy, rise);
+    const back = at(t, 186 + l.grow * 6, 196 + l.grow * 6), u = t - l.grow * 6;
+    px = mix(px, l.x, back); py = mix(py, l.y, back);
+    const fallen = at(t, 282 + i % 89 * .4, 288 + i % 89 * .4) * (1 - at(t, 318, 324));
+    py = mix(py, l.ground, fallen); px += Math.sin(fallen * 8 + i) * 20 * Math.sin(fallen * 3.14);
+    const color = u < 232 || u > 364 ? l.color : u < 277 ? ["#b8f26a", "#6fcf7f", "#43b581"][i % 3] : u < 322 ? ["#ff9f1c", "#e8590c", "#ffd166"][i % 3] : ["#ffffff", "#cfe8ff", "#e8f4ff"][i % 3];
+    if (l.special && air > .05) dot(px, py, 22 * air, "#ffd77a44");
+    leaf(px, py, l.r * at(t, 76 + l.grow * 10, 80 + l.grow * 10) * (l.special ? 1 + air : 1), l.a + p * 7 * (1 - back), color);
+  });
+  /* the one that stays */
+  if (t > 88 && t < 156) {
+    const glow = at(t, 166, 172);
+    dot(200, 292, 14 + 16 * glow + Math.sin(t * 2) * 3, "#ffd77a44");
+    leaf(200, 292, 10 + 8 * glow, -.6, "#ffe08a");
+  }
+  if (t > 232 && t < 277) for (let i = 0; i < 9; i++) {
+    const bx = 200 + Math.sin(t * .5 + i * 2) * 190, by = 420 + Math.cos(t * .8 + i) * 120, f = 3 + Math.abs(Math.sin(t * 9 + i)) * 5;
+    leaf(bx - 5, by, f, .7, "#ffd166"); leaf(bx + 5, by, f, -.7, "#ffd166");
+  }
+  if (t > 322 && t < 368) for (let i = 0; i < 90; i++) dot((i * 83) % 500 - 50 + Math.sin(t + i) * 12, (t * (25 + i % 4 * 9) + i * 47) % 620, 1.5 + i % 3, "#fffc");
+  if (t > 368 && t < 456) {
+    const join = at(t, 372, 394) * (1 - at(t, 446, 456));
+    nameDots.forEach(([nx, ny], i) => dot(mix((i * 137) % 600 - 100, nx, join), mix((i * 71) % 420 - 120, ny, join), 2.3 + Math.sin(t * 3 + i) * .4, "#ffe9a8"));
+  }
+  if (t > 456 && t < 548) for (let i = 0; i < 46; i++) {
+    const age = t - 456 - i * 1.4; if (age < 0) continue;
+    const lx = 200 + Math.sin(i * 7.3) * 190 + Math.sin(t * .6 + i) * 14, ly = 610 - age * (14 + i % 5 * 3), s = .7 + i % 3 * .25;
+    dot(lx, ly, 20 * s, "#ff9f4322"); x.fillStyle = "#ffb35c"; x.beginPath(); x.roundRect(lx - 8 * s, ly - 11 * s, 16 * s, 22 * s, 6); x.fill(); dot(lx, ly + 7 * s, 3 * s, "#fff3b0");
+  }
+  if (t > 756) {
+    const p = at(t, 758, 778);
+    x.save(); x.translate(-240, 602); x.scale(p, p); x.translate(-200, -602);
+    for (const b of branches) line(b.px, b.py, b.ex, b.ey, b.w, "#8a5a44");
+    for (const l of leaves) leaf(l.x, l.y, l.r, l.a, ["#fff4dc", "#b8e1ff", "#8ecbff", "#8ea6ff", "#b388ff"][Math.min(4, l.grow * 5 | 0)]);
+    x.restore();
+  }
+  if (t > 784) {
+    const p = at(t, 786, 800);
+    x.shadowColor = "#ffd995"; x.shadowBlur = 14; x.strokeStyle = "#ffd995"; x.lineWidth = 4;
+    x.setLineDash([900 * p, 900]);
+    for (const [from, to, deep] of [[200, -240, 730], [-240, 200, 690], [200, -240, 655]]) {
+      x.beginPath(); x.moveTo(from, 602); x.bezierCurveTo(from, deep, to, deep, to, 602); x.stroke();
+    }
+    x.setLineDash([]); x.shadowBlur = 0;
+  }
+  /* two birds from far apart, meeting on the branch */
+  if (t > 100) [-1, 1].forEach(side => {
+    const p = at(t, 100, 128), bx = mix(200 + side * 330, 200 + side * 13, p), by = mix(330, 503, p) + Math.sin(p * 12) * 26 * (1 - p);
+    const flap = p < 1 ? Math.sin(t * 12) * 9 : 2;
+    dot(bx, by, 8, "#fff4dc"); dot(bx - side * 7, by - 6, 5, "#fff4dc");
+    leaf(bx - side * 12, by - 6, 4, 0, "#ffab76"); leaf(bx + side * 4, by - flap / 2, 8, side * flap / 12, "#9fd8ff");
+  });
+  if (!calm) for (let i = 0; i < 24; i++) dot(200 + Math.sin(t * .3 + i * 2.1) * (60 + i * 6), 540 - (i * 37) % 220 + Math.cos(t * .7 + i) * 18, 1.8, `rgba(255,231,140,${.4 + .4 * Math.sin(t * 2 + i)})`);
+  if (t > END && !calm) for (let k = 0; k < 3; k++) {
+    const p = (t * .45 + k / 3) % 1, n = Math.floor(t * .45 + k / 3);
+    for (let i = 0; i < 26; i++) dot(60 + (n * 97 + k * 131) % 280 + Math.cos(i * .2417) * p * 75, 130 + (n * 53) % 90 + Math.sin(i * .2417) * p * 75 + p * p * 35, 2.6 * (1 - p), rings[(n + k) % 5]);
+  }
+  x.restore();
+  if (t > 664 && t < 746 && !calm) show2027(t);
+}
+/* a name made of points, for the stars and the fireworks */
+const nameDots = (() => {
+  const n = document.createElement("canvas"); n.width = 400; n.height = 120;
+  const k = n.getContext("2d"); k.font = "bold 100px Georgia"; k.letterSpacing = "8px"; k.textAlign = "center"; k.fillText("Jasmin", 200, 92, 390);
+  const px = k.getImageData(0, 0, 400, 120).data, out = [];
+  for (let y = 0; y < 120; y += 5) for (let i = 0; i < 400; i += 5) if (px[(y * 400 + i) * 4 + 3] > 128) out.push([i, y + 70]);
+  return out;
+})();
+const bright = ["#ff5d8f", "#ffd166", "#6ee7d8", "#c77dff", "#b8f26a", "#fff4dc"];
+function show2027(t) {
+  const every = t < 708 ? .9 : .45;
+  for (let n = Math.floor((t - 664) / every), k = 0; k < 5; k++, n--) {
+    if (n < 0) break;
+    const age = t - 664 - n * every; if (age > 3) continue;
+    const bx = W * (.12 + (n * .381) % .76), by = H * (.16 + (n * .237) % .36), col = bright[n % 6];
+    if (age < .7) { line(bx, mix(H, by, age / .7) + 24, bx, mix(H, by, age / .7), 2, col); continue; }
+    const p = (age - .7) / 2.3, out = Math.min(W, H) * .34 * (1 - (1 - p) ** 3);
+    x.globalAlpha = 1 - p;
+    for (let i = 0; i < 48; i++) {
+      const a = i / 48 * 6.283;
+      let dx = Math.cos(a), dy = Math.sin(a);
+      if (n % 3 === 1) { dx = Math.sin(a) ** 3; dy = -(13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)) / 16; }
+      const far = n % 3 === 2 && i % 2 ? .55 : 1;
+      dot(bx + dx * out * far, by + dy * out * far + p * p * 60, 3.6 * (1 - p * .6), col);
+    }
+    x.globalAlpha = 1;
+  }
+}
+
+/* ---------- music made in the browser, no file needed ---------- */
+let audio, muted = false, nextNote = 0, step = 0;
+const tune = [0, 2, 4, 7, 4, 2, 9, 7, 4, 0, 2, 4, 2, -3, 0, -5];
+function music() {
+  if (!audio || muted || paused || t >= END || audio.currentTime < nextNote) return;
+  const o = audio.createOscillator(), v = audio.createGain(), now = audio.currentTime;
+  o.type = "triangle";
+  o.frequency.value = 392 * 2 ** (tune[step++ % tune.length] / 12);
+  v.gain.setValueAtTime(.09, now); v.gain.exponentialRampToValueAtTime(.001, now + 2.4);
+  o.connect(v).connect(audio.destination); o.start(now); o.stop(now + 2.5);
+  nextNote = now + (step % 4 ? .75 : 1.5);
+}
+
+/* ---------- playback ---------- */
+let t = 0, last = 0, paused = false, open = false, shown = "";
+function words() {
+  let text = (script.find(s => t >= s[0] && t < s[1]) || [])[2] || "";
+  if (t >= END) {
+    const s = Math.ceil((MIDNIGHT - Date.now()) / 1000);
+    const y = new Date().getFullYear();
+    text = s > 0 ? `${s / 3600 | 0}h ${(s / 60 | 0) % 60}m ${s % 60}s until our 2027. ${YOU.signed}.`
+                 : `Happy New Year, ${YOU.name}. ${y}: year ${y - 2026} of our tree. ${YOU.signed}.`;
+  }
+  if (text !== shown) { if (text) $("cap").textContent = text; $("cap").style.opacity = text ? 1 : 0; shown = text;
+    $("cap").classList.toggle("title", t < 7); $("cap").classList.remove("in"); void $("cap").offsetWidth; $("cap").classList.add("in"); }
+}
+function frame(now) {
+  if (!paused) t += Math.min((now - last) / 1000, .1);
+  last = now; draw(t); words(); music(); progress(); hearts();
+  if (t < END) noteRead = false;
+  $("note").hidden = t < END || noteRead || !$("more").hidden;
+  $("again").hidden = $("go").hidden = t < END || !$("more").hidden;
+  requestAnimationFrame(frame);
+}
+$("gate").onsubmit = e => {
+  e.preventDefault();
+  if ($("pw").value.trim().toLowerCase() !== YOU.password.toLowerCase()) { $("err").textContent = "Not that one. Try again."; const card = document.querySelector(".card"); card.classList.remove("no"); void card.offsetWidth; card.classList.add("no"); $("pw").select(); return; }
+  if (open) return;
+  open = true; $("gate").hidden = true; $("chapters").hidden = false; wake(); document.querySelector(".bar").hidden = false;
+  const A = window.AudioContext || window.webkitAudioContext;
+  if (A) { audio = new A(); audio.resume(); }
+  t = +new URLSearchParams(location.search).get("t") || 0;
+  last = performance.now(); requestAnimationFrame(frame);
+};
+$("pause").onclick = () => { paused = !paused; $("pause").textContent = paused ? "Play" : "Pause"; };
+$("mute").onclick = () => { muted = !muted; $("mute").textContent = muted ? "Sound on" : "Sound off"; };
+$("again").onclick = () => { t = 0; };
+
+/* ---------- decorations and games ---------- */
+for (let i = 0; i < 22; i++) {
+  const p = document.createElement("i");
+  p.textContent = "♥✿❀"[i % 3];
+  p.style.cssText = `left:${Math.random() * 100}%;font-size:${14 + Math.random() * 24}px;animation-duration:${6 + Math.random() * 7}s;animation-delay:-${Math.random() * 12}s`;
+  $("gate").prepend(p);
+}
+const btn = (text, parent, label) => { const b = document.createElement("button"); b.type = "button"; b.textContent = text; if (label) b.setAttribute("aria-label", label); $(parent).append(b); return b; };
+const mixUp = a => a.map(v => [Math.random(), v]).sort((p, q) => p[0] - q[0]).map(p => p[1]);
+
+let caught = 0, rain;
+$("start").onclick = () => {
+  caught = 0; clearInterval(rain); $("catch").textContent = ""; $("start").hidden = true; $("catchSay").textContent = "0 of 10";
+  rain = setInterval(() => {
+    const b = btn("💗", "catch", "heart");
+    b.style.left = Math.random() * 80 + "%";
+    b.onanimationend = () => b.remove();
+    b.onpointerdown = b.onclick = () => {
+      if (!b.isConnected) return;
+      b.remove(); $("catchSay").textContent = ++caught + " of 10";
+      if (caught < 10) return;
+      clearInterval(rain); $("catch").textContent = ""; $("start").hidden = false; $("start").textContent = "Play again";
+      $("catchSay").textContent = "You got them all. You had mine already.";
+    };
+  }, 650);
+};
+
+function deal() {
+  $("match").textContent = ""; $("matchSay").textContent = "";
+  let first = null, busy = false, pairs = 0;
+  const faces = ["🌷", "🌙", "⭐", "🍓", "🎀", "🐚"];
+  mixUp([...faces, ...faces]).forEach(face => {
+    const b = btn("", "match", "hidden card");
+    b.onclick = () => {
+      if (busy || b.textContent) return;
+      b.textContent = face; b.className = "up"; b.setAttribute("aria-label", face);
+      if (!first) { first = b; return; }
+      const a = first; first = null;
+      if (a.textContent === face) {
+        if (++pairs === 6) { $("matchSay").textContent = "All matched. Some things just belong together."; const r = btn("Shuffle again", "matchSay"); r.onclick = deal; }
+        return;
+      }
+      busy = true;
+      setTimeout(() => { for (const k of [a, b]) { k.textContent = ""; k.className = ""; k.setAttribute("aria-label", "hidden card"); } busy = false; }, 800);
+    };
+  });
+}
+deal();
+
+["May this year be gentle with you.", "May we finally be in the same room.", "May you sleep well and wake up light.", "May something you’ve wanted for ages arrive.", "May you never doubt that you’re loved.", "May our first hug be a long one."]
+  .forEach(w => { const b = btn("🏮", "lanterns", "lantern"); b.onclick = () => { b.classList.add("gone"); b.disabled = true; $("wish").textContent = w; }; });
+
+[["you miss me", "I’m probably missing you at the same moment. Send me one word, anything. I’ll know."],
+ ["you can’t sleep", "Put the phone down after this. Breathe slowly. Picture us somewhere quiet, not needing to say a thing."],
+ ["you’re sad", "You don’t have to explain it well. Tell me badly, in pieces. I still want to hear it."],
+ ["you doubt yourself", "Borrow my view for a minute. From here you’re someone worth waiting for."]]
+  .forEach(([k, v]) => { btn(k, "when").onclick = () => $("letter").textContent = v; });
+
+const jar = mixUp([...YOU.reasons, "You’re easy to be honest with.", "Waiting for your reply is my favourite kind of waiting.", "You turn an ordinary evening into something I look forward to.", "You’re the person I want to show things to.", "Far away, you still feel close.", "You make next year sound exciting.", "You’re you, and I wouldn’t edit a thing."]);
+let drawn = 0;
+$("jar").onclick = () => { $("jarSay").textContent = jar[drawn++ % jar.length]; $("jar").textContent = "Another one"; };
+
+const card = $("scratch").querySelector("canvas"), k = card.getContext("2d");
+k.fillStyle = "#e0447f"; k.fillRect(0, 0, 300, 150); k.fillStyle = "#fff"; k.font = "22px Georgia"; k.textAlign = "center"; k.fillText("scratch here ♥", 150, 82);
+card.onpointermove = card.onpointerdown = e => {
+  const r = card.getBoundingClientRect();
+  k.globalCompositeOperation = "destination-out"; k.beginPath();
+  k.arc((e.clientX - r.left) * 300 / r.width, (e.clientY - r.top) * 150 / r.height, 24, 0, 7); k.fill();
+};
+$("reveal").onclick = () => { card.hidden = true; $("reveal").hidden = true; };
+const load = key => { try { return JSON.parse(localStorage.getItem(key)) || []; } catch { return []; } };
+const keep = (key, v) => { try { localStorage.setItem(key, JSON.stringify(v)); } catch {} };
+const claimed = load("tickets");
+["One very long hug", "A movie, your pick", "Breakfast together", "A walk with no plan", "You win one argument", "Our first photo"].forEach(name => {
+  const b = btn(name, "coupons");
+  const paint = () => { const on = claimed.includes(name); b.className = on ? "used" : ""; b.textContent = on ? "♥ " + name + " (yours)" : "🎟 " + name; };
+  b.onclick = () => { if (!claimed.includes(name)) claimed.push(name); keep("tickets", claimed); paint(); };
+  paint();
+});
+const wishes = load("wishes");
+const sky = () => $("stars").textContent = wishes.map(w => "⭐ " + w).join("\n");
+$("stars").style.whiteSpace = "pre-line";
+$("save").onclick = () => { const w = $("wishText").value.trim(); if (!w) return; wishes.push(w); keep("wishes", wishes); $("wishText").value = ""; sky(); };
+sky();
+
+$("keepIt").href = location.href.split("?")[0];
+function capsule() {
+  const note = load("capsule")[0];
+  if (!note) return;
+  $("capText").hidden = $("seal").hidden = true;
+  $("capSay").textContent = Date.now() < new Date(2028, 0, 1) ? "Sealed. Come back on 1 January 2028." : note;
+}
+$("seal").onclick = () => { const v = $("capText").value.trim(); if (v) { keep("capsule", [v]); capsule(); } };
+capsule();
+
+let noteRead = false;
+$("noteText").textContent = YOU.paragraph;
+$("noteClose").onclick = () => { noteRead = true; $("note").hidden = true; };
+$("go").onclick = () => { $("chapters").hidden = true; $("more").hidden = false; $("go").hidden = true; document.querySelector(".bar").hidden = true; };
+$("back").onclick = () => { $("chapters").hidden = false; $("more").hidden = true; document.querySelector(".bar").hidden = false; };
+/* chapters, quiet controls, hearts on tap */
+const parts = [["Seed", 0], ["Bloom", 17], ["Wishes", 42], ["Tree", 66], ["Reasons", 92], ["Heart", 145], ["Seasons", 184], ["Stars", 364], ["Lanterns", 454], ["Letter", 544], ["Fireworks", 664], ["Secret", 744]];
+const prev = btn("‹", "chapters", "Previous chapter"), title = document.createElement("span"), meter = document.createElement("i");
+$("chapters").append(title);
+const next = btn("›", "chapters", "Next chapter");
+title.append(document.createElement("b"), meter);
+const where = () => parts.reduce((n, p, i) => t >= p[1] ? i : n, 0);
+prev.onclick = () => { const i = where(); t = parts[t - parts[i][1] > 4 ? i : Math.max(0, i - 1)][1]; };
+next.onclick = () => { const i = where(); t = i < parts.length - 1 ? parts[i + 1][1] : END; };
+let wasNew = Date.now() >= MIDNIGHT;
+function progress() {
+  const i = where(), z = parts[i + 1] ? parts[i + 1][1] : END;
+  title.firstChild.textContent = `${parts[i][0]} · ${i + 1} of ${parts.length}`;
+  meter.style.setProperty("--p", clamp((t - parts[i][1]) / (z - parts[i][1])) * 100 + "%");
+  if (paused || t >= END) document.body.classList.remove("idle");
+  if (!wasNew && Date.now() >= MIDNIGHT) { wasNew = true; t = 664; if (!$("more").hidden) $("back").click(); }
+}
+let sleep, taps = [];
+function wake() { document.body.classList.remove("idle"); clearTimeout(sleep); sleep = setTimeout(() => { if (!paused && t < END) document.body.classList.add("idle"); }, 3500); }
+addEventListener("pointermove", wake); addEventListener("keydown", wake);
+addEventListener("pointerdown", e => { wake(); if (open && e.target === c && !calm && t >= END) for (let i = 0; i < 40; i++) taps.push({ x: e.clientX, y: e.clientY, vx: Math.cos(i * .157) * (2 + i % 3), vy: Math.sin(i * .157) * (2 + i % 3), life: 1, color: bright[i % 6] });
+else if (open && e.target === c && !calm) for (let i = 0; i < 7; i++) taps.push({ x: e.clientX, y: e.clientY, vx: Math.random() * 3 - 1.5, vy: -1 - Math.random() * 2, life: 1 }); });
+addEventListener("keydown", e => { if (open && e.code === "Space" && !e.target.closest("button,input")) { e.preventDefault(); $("pause").click(); } });
+function hearts() {
+  taps = taps.filter(p => (p.life -= .016) > 0);
+  x.font = "22px serif"; x.fillStyle = "#ff85a1";
+  for (const p of taps) { p.x += p.vx; p.y += p.vy; p.vy += .03; x.globalAlpha = p.life; x.fillStyle = p.color || "#ff85a1"; x.fillText("\u2665", p.x, p.y); }
+  x.globalAlpha = 1;
+}
+addEventListener("resize", size); size(); draw(0);
+</script>
+</body>
+</html>
